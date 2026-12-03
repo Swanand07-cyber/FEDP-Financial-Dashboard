@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FINANCE360 | Financial Decision Dashboard</title>
+<link rel="stylesheet" href="style.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+<div class="app">
+<header class="header">
+  <div class="brand"><div class="logo">F</div><div><h1>FINANCE360</h1><p>Financial Decision Dashboard</p></div></div>
+  <div class="header-right"><span class="status">● System Ready</span><button onclick="loadDemoData()">Load Demo Data</button></div>
+</header>
+
+<aside class="sidebar">
+  <button class="nav-btn active" onclick="showTab('dashboard',this)">⌂ <span>Dashboard</span></button>
+  <button class="nav-btn" onclick="showTab('capital',this)">₹ <span>Cost of Capital</span></button>
+  <button class="nav-btn" onclick="showTab('budgeting',this)">◈ <span>Capital Budgeting</span></button>
+  <button class="nav-btn" onclick="showTab('working',this)">▣ <span>Working Capital</span></button>
+</aside>
+
+<main class="main">
+<section id="dashboard" class="tab active-tab">
+  <div class="page-heading"><div><h2>Financial Overview</h2><p>Analyze business financial decisions using integrated financial models.</p></div><div class="date">FEDP Assignment 2</div></div>
+  <div class="cards">
+    <div class="card"><div class="card-title">WACC</div><div class="card-value" id="dashWacc">--</div><div class="card-info">Weighted Average Cost of Capital</div></div>
+    <div class="card"><div class="card-title">NPV</div><div class="card-value" id="dashNpv">--</div><div class="card-info">Net Present Value</div></div>
+    <div class="card"><div class="card-title">IRR</div><div class="card-value" id="dashIrr">--</div><div class="card-info">Internal Rate of Return</div></div>
+    <div class="card"><div class="card-title">Net Working Capital</div><div class="card-value" id="dashWorking">--</div><div class="card-info">Current Assets − Current Liabilities</div></div>
+  </div>
+  <div class="dashboard-grid">
+    <div class="panel"><div class="panel-header"><h3>Financial Analysis</h3><span>Live results</span></div><canvas id="financialChart"></canvas></div>
+    <div class="panel"><div class="panel-header"><h3>Decision Summary</h3></div><div id="decisionSummary" class="decision-box">Calculate the modules to generate financial recommendations.</div></div>
+  </div>
+  <div class="panel info-panel"><h3>Assignment Coverage</h3><div class="coverage"><span>✓ Cost of Capital</span><span>✓ Capital Budgeting</span><span>✓ Working Capital</span><span>✓ Validation</span><span>✓ Financial Recommendations</span></div></div>
+</section>
+
+<section id="capital" class="tab">
+<div class="page-heading"><div><h2>Cost of Capital</h2><p>Calculate cost of equity, preference capital, debt and WACC.</p></div></div>
+<div class="module-grid">
+<div class="panel">
+<div class="panel-header"><h3>Capital Structure & Inputs</h3></div>
+<div class="form-grid">
+<label>Equity Funds (₹)<input id="equityFunds" type="number" min="0" value="500000"></label>
+<label>Preference Funds (₹)<input id="preferenceFunds" type="number" min="0" value="200000"></label>
+<label>Debt Funds (₹)<input id="debtFunds" type="number" min="0" value="300000"></label>
+<label>Market Price per Equity Share (₹)<input id="sharePrice" type="number" min="0.01" value="100"></label>
+<label>Current Dividend per Share (₹)<input id="dividend" type="number" min="0" value="8"></label>
+<label>Dividend Growth Rate (%)<input id="growthRate" type="number" min="0" value="5"></label>
+<label>Preference Dividend per Share (₹)<input id="preferenceDividend" type="number" min="0" value="10"></label>
+<label>Preference Share Price (₹)<input id="preferencePrice" type="number" min="0.01" value="100"></label>
+<label>Debt Interest Rate (%)<input id="interestRate" type="number" min="0" value="10"></label>
+<label>Corporate Tax Rate (%)<input id="taxRate" type="number" min="0" max="100" value="25"></label>
+</div>
+<button class="calculate-btn" onclick="calculateWACC()">Calculate WACC</button>
+<div id="capitalError" class="error"></div>
+</div>
+<div class="panel">
+<div class="panel-header"><h3>Results</h3></div>
+<div class="result-list">
+<div class="result-row"><span>Cost of Equity</span><strong id="costEquity">--</strong></div>
+<div class="result-row"><span>Cost of Preference</span><strong id="costPreference">--</strong></div>
+<div class="result-row"><span>Pre-Tax Cost of Debt</span><strong id="costDebtBefore">--</strong></div>
+<div class="result-row"><span>After-Tax Cost of Debt</span><strong id="costDebtAfter">--</strong></div>
+<div class="result-row"><span>Equity Weight</span><strong id="equityWeight">--</strong></div>
+<div class="result-row"><span>Preference Weight</span><strong id="preferenceWeight">--</strong></div>
+<div class="result-row"><span>Debt Weight</span><strong id="debtWeight">--</strong></div>
+</div>
+<div class="highlight"><span>WACC</span><strong id="waccResult">--</strong></div>
+</div>
+</div>
+<div class="formula-box"><b>Formula:</b> Ke = D₁/P₀ + g &nbsp; | &nbsp; Kp = Dp/Pp &nbsp; | &nbsp; Kd(after tax) = Kd(1−T) &nbsp; | &nbsp; WACC = Σ(W × K)</div>
+</section>
+
+<section id="budgeting" class="tab">
+<div class="page-heading"><div><h2>Capital Budgeting</h2><p>Evaluate investment projects using major capital budgeting techniques.</p></div></div>
+<div class="module-grid">
+<div class="panel">
+<div class="panel-header"><h3>Project Inputs</h3></div>
+<div class="form-grid">
+<label>Initial Investment (₹)<input id="initialInvestment" type="number" min="0" value="1000000"></label>
+<label>Project Life (Years)<input id="projectLife" type="number" min="1" max="20" value="5" onchange="buildCashFlows()"></label>
+<label>Discount Rate (%)<input id="discountRate" type="number" min="0" value="10"></label>
+</div>
+<h4>Annual Cash Flows</h4>
+<div id="cashFlowInputs" class="cashflows"></div>
+<button class="secondary-btn" onclick="buildCashFlows()">Update Cash Flow Fields</button>
+<button class="calculate-btn" onclick="calculateBudgeting()">Calculate Project</button>
+<div id="budgetError" class="error"></div>
+</div>
+<div class="panel">
+<div class="panel-header"><h3>Capital Budgeting Results</h3></div>
+<div class="result-list">
+<div class="result-row"><span>Payback Period</span><strong id="paybackResult">--</strong></div>
+<div class="result-row"><span>Accounting Rate of Return</span><strong id="arrResult">--</strong></div>
+<div class="result-row"><span>Discounted Payback</span><strong id="dppResult">--</strong></div>
+<div class="result-row"><span>Net Present Value</span><strong id="npvResult">--</strong></div>
+<div class="result-row"><span>Internal Rate of Return</span><strong id="irrResult">--</strong></div>
+<div class="result-row"><span>Profitability Index</span><strong id="piResult">--</strong></div>
+</div>
+<div id="projectDecision" class="recommendation">Project recommendation will appear here.</div>
+</div>
+</div>
+<div class="formula-box"><b>Formula:</b> NPV = Σ[CFt/(1+r)^t] − I₀ &nbsp; | &nbsp; PI = PV of future CF / I₀ &nbsp; | &nbsp; IRR = rate where NPV = 0</div>
+</section>
+
+<section id="working" class="tab">
+<div class="page-heading"><div><h2>Working Capital Estimation</h2><p>Analyze inventory, receivables, payables and the operating cycle.</p></div></div>
+<div class="module-grid">
+<div class="panel">
+<div class="panel-header"><h3>Working Capital Inputs</h3></div>
+<div class="form-grid">
+<label>Annual Production / COGS (₹)<input id="cogs" type="number" min="0" value="1200000"></label>
+<label>Annual Credit Sales (₹)<input id="creditSales" type="number" min="0" value="1800000"></label>
+<label>Average Raw Material Inventory (₹)<input id="rawMaterial" type="number" min="0" value="150000"></label>
+<label>Work-in-Progress (₹)<input id="wip" type="number" min="0" value="100000"></label>
+<label>Finished Goods (₹)<input id="finishedGoods" type="number" min="0" value="200000"></label>
+<label>Average Debtors (₹)<input id="debtors" type="number" min="0" value="225000"></label>
+<label>Average Creditors (₹)<input id="creditors" type="number" min="0" value="100000"></label>
+<label>Other Current Assets (₹)<input id="otherCA" type="number" min="0" value="50000"></label>
+<label>Other Current Liabilities (₹)<input id="otherCL" type="number" min="0" value="30000"></label>
+</div>
+<button class="calculate-btn" onclick="calculateWorkingCapital()">Calculate Working Capital</button>
+<div id="workingError" class="error"></div>
+</div>
+<div class="panel">
+<div class="panel-header"><h3>Working Capital Results</h3></div>
+<div class="result-list">
+<div class="result-row"><span>Inventory Holding Period</span><strong id="inventoryPeriod">--</strong></div>
+<div class="result-row"><span>Debtors Collection Period</span><strong id="debtorPeriod">--</strong></div>
+<div class="result-row"><span>Creditors Payment Period</span><strong id="creditorPeriod">--</strong></div>
+<div class="result-row"><span>Operating Cycle</span><strong id="operatingCycle">--</strong></div>
+<div class="result-row"><span>Net Operating Cycle</span><strong id="netOperatingCycle">--</strong></div>
+<div class="result-row"><span>Current Assets</span><strong id="currentAssets">--</strong></div>
+<div class="result-row"><span>Current Liabilities</span><strong id="currentLiabilities">--</strong></div>
+</div>
+<div class="highlight"><span>Net Working Capital</span><strong id="workingResult">--</strong></div>
+<div id="workingRecommendation" class="recommendation">Recommendations will appear here.</div>
+</div>
+</div>
+<div class="formula-box"><b>Formula:</b> Inventory Period = Inventory/COGS × 365 &nbsp; | &nbsp; Debtor Period = Debtors/Credit Sales × 365 &nbsp; | &nbsp; Creditor Period = Creditors/COGS × 365</div>
+</section>
+</main>
+</div>
+<script src="script.js"></script>
+</body>
+</html>
